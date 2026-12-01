@@ -1,14 +1,10 @@
-import http.server
-import socketserver
-import webbrowser
-
-HTML_CONTENT = r"""<!doctype html>
+<!doctype html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>PyMDR Tool v1.0 | PAH Source Diagnostic</title>
+    <title>MDR Tool v1.0 | PAH Source Diagnostic</title>
     <style>
         :root {
             --ink: #263348;
@@ -455,7 +451,8 @@ HTML_CONTENT = r"""<!doctype html>
 
 <body>
     <header>
-        <h1>PyMDR Tool <span style="color:#c8d7ef">v1.0</span></h1>
+        
+        <h1>MDR Tool <span style="color:#c8d7ef">v1.0</span></h1>
         <p>PAH Source Identification Using Molecular Diagnostic Ratios</p>
     </header>
     <div class="toolbar">
@@ -508,6 +505,7 @@ HTML_CONTENT = r"""<!doctype html>
         const pahCodes = compounds.map(([code]) => code).filter(code => !code.includes('DBT') && !code.endsWith('-series') && !['NAPs','PHEs','FLTs','PYRs'].includes(code));
         const groupHost = document.getElementById('groups'); const touched = new Set();
         function buildInputs() {
+            let rowNumber = 0;
             groups.forEach(group => {
                 const section = document.createElement('section'); section.className = 'group'; section.dataset.group = group.key;
                 const title = document.createElement('h3'); title.textContent = group.title; section.append(title);
@@ -525,8 +523,8 @@ HTML_CONTENT = r"""<!doctype html>
                 table.append(body); wrap.append(table); section.append(wrap); groupHost.append(section);
             });
         }
-        buildInputs();
-        const derivedTotals = [];
+        buildInputs();        const derivedTotals = [
+        ];
         function refreshDerived() {
             const values = {};
             for (const [code] of compounds) { const row = [...document.querySelectorAll('.data-table tr')].find(item => item.dataset.code === code); values[code] = Number(row?.querySelector('input')?.value || 0) }
@@ -551,7 +549,7 @@ HTML_CONTENT = r"""<!doctype html>
             { name: 'Traffic emission ratio', formula: 'BaP / BPE', calc: v => quot(v.BaP, v.BPE), interpret: x => x < .60 ? 'Non-traffic / stationary, industrial, or coal emissions (< 0.60)' : x > .60 ? 'Traffic / motor vehicle emissions (> 0.60)' : 'At threshold (0.60)' },
             { name: 'Diesel vs. gasoline ratio', formula: 'PYR / BaP', calc: v => quot(v.PYR, v.BaP), interpret: x => x < 1 ? 'Gasoline exhaust indication (< 1.0)' : near(x, 10, .5) ? 'Near the approximate diesel exhaust marker (~10)' : 'No listed threshold matched' },
             { name: 'BPE / BaP exhaust ratio', formula: 'BPE / BaP', calc: v => quot(v.BPE, v.BaP), interpret: x => x >= 1.2 && x <= 2.2 ? 'Diesel exhaust marker (1.2–2.2)' : x >= 2.5 && x <= 3.3 ? 'Gasoline exhaust marker (2.5–3.3)' : 'No listed marker range matched' },
-            { name: 'Coronene traffic marker', formula: 'COR / BPE', calc: v => quot(v.COR, v.BPE), interpret: x => x > .4 ? 'Elevated (> 0.4; gasoline vehicle marker; supplied range extends to ~1.0)' : 'Low; diesel or stationary combustion indication' },
+            { name: 'Coronene traffic marker', formula: 'COR / BPE', calc: v => quot(v.COR, v.BPE), interpret: x => x > .4 ? `Elevated (> 0.4; gasoline vehicle marker; supplied range extends to ~1.0)` : 'Low; diesel or stationary combustion indication' },
             { name: 'Coniferous biomass marker', formula: 'RET / (RET + CHR)', calc: v => quot(v.RET, v.RET + v.CHR), interpret: x => x > .5 ? 'Coniferous / softwood combustion marker (> 0.50)' : 'Low retene; fossil fuel combustion indication' },
             { name: 'Photochemical aging ratio', formula: 'BeP / (BeP + BaP)', calc: v => quot(v.BeP, v.BeP + v.BaP), interpret: x => near(x, .5, .02) ? 'Near 0.50; fresh combustion indication' : x > .5 ? 'Aged / photodegraded aerosol indication (> 0.50)' : 'Below 0.50; not indicative of aging by supplied threshold' },
             { name: 'Ring-number ratio', formula: 'LMW / HMW', calc: v => quot(sum(v, ['NAP', 'ACY', 'ACE', 'FLU', 'PHE', 'ANT']), sum(v, ['FLT', 'PYR', 'BaA', 'CHR', 'BbF', 'BkF', 'BaP', 'IPY', 'DahA', 'BPE'])), interpret: x => x > 1 ? 'Petrogenic dominance (> 1.0)' : x < 1 ? 'Pyrogenic dominance (< 1.0)' : 'At threshold (1.0)' },
@@ -583,27 +581,15 @@ HTML_CONTENT = r"""<!doctype html>
 </body>
 
 </html>
-"""
-
-PORT = 8000
 
 
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header("Content-type", "text/html; charset=utf-8")
-        self.end_headers()
-        self.wfile.write(HTML_CONTENT.encode("utf-8"))
-
-    def log_message(self, format, *args):
-        pass
 
 
-if __name__ == "__main__":
-    with socketserver.TCPServer(("", PORT), Handler) as httpd:
-        print(f"Serving PyMDR Tool at http://localhost:{PORT}")
-        webbrowser.open(f"http://localhost:{PORT}")
-        try:
-            httpd.serve_forever()
-        except KeyboardInterrupt:
-            print("\nServer stopped.")
+
+
+
+
+
+
+
+
